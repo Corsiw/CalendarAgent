@@ -20,9 +20,16 @@ from __future__ import annotations
 
 import json
 import os
+import sys
 from pathlib import Path
 
 from mcp.server.fastmcp import FastMCP
+
+_ROOT = Path(__file__).resolve().parent.parent
+if str(_ROOT) not in sys.path:
+    sys.path.insert(0, str(_ROOT))
+
+from agent_clock import agent_now_iso
 
 from core import (
     availability,
@@ -44,12 +51,19 @@ FLAKY_SEED = os.environ.get("SCHEDULE_FLAKY_SEED", "0")
 mcp = FastMCP("schedule")
 
 
+def _stamp_clock(state: dict) -> dict:
+    state["agent_now"] = agent_now_iso()
+    return state
+
+
 def _load() -> dict:
     if STATE_FILE.exists():
-        return json.loads(STATE_FILE.read_text())
-    if FIXTURE and Path(FIXTURE).exists():
-        return load_fixture(Path(FIXTURE).read_text())
-    return default_state()
+        state = json.loads(STATE_FILE.read_text())
+    elif FIXTURE and Path(FIXTURE).exists():
+        state = load_fixture(Path(FIXTURE).read_text())
+    else:
+        state = default_state()
+    return _stamp_clock(state)
 
 
 def _save(state: dict) -> None:
