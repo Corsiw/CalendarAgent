@@ -13,13 +13,14 @@ from __future__ import annotations
 
 from langchain.agents import create_agent
 
+from course_context import build_system_prompt
 from model import build_model
 from tools_loader import load_tools
 
-# Step 3a — the system prompt is the agent's "constitution": who it is, when to
-# call which tool, what to do when a slot is busy, info is missing, or a request
-# spans several turns. Start simple, run selfcheck.py, then iterate.
-SYSTEM_PROMPT = """TODO: write me."""
+# Step 3a — правила поведения. Обёртка build_system_prompt добавляет фиксированные
+# «сейчас» и границы учебной недели (см. course_context.py) — используйте её.
+BASE_PROMPT = """TODO: write me."""
+SYSTEM_PROMPT = build_system_prompt(BASE_PROMPT)
 
 
 async def make_graph():

@@ -20,84 +20,31 @@ free slots to drift out of sync).
 
 from __future__ import annotations
 
+import json
 import random
 from copy import deepcopy
+from pathlib import Path
 
-COURSE_WEEK_START = "2026-07-13"
-COURSE_WEEK_END = "2026-07-17"
+_FIXTURE_PATH = Path(__file__).resolve().parent.parent / "fixtures" / "course_week.json"
 
 
-def _date_in_course_week(date: str) -> str | None:
-    if date < COURSE_WEEK_START or date > COURSE_WEEK_END:
-        return (
-            f"ERROR: date {date} is outside the course week "
-            f"({COURSE_WEEK_START} .. {COURSE_WEEK_END})"
-        )
+def _week_bounds(state: dict) -> tuple[str, str]:
+    cw = state["course_week"]
+    return cw["start"], cw["end"]
+
+
+def _date_in_course_week(date: str, state: dict) -> str | None:
+    start, end = _week_bounds(state)
+    if date < start or date > end:
+        return f"ERROR: date {date} is outside the course week ({start} .. {end})"
     return None
 
 
 def default_state() -> dict:
-    """Prefilled calendar for the fixed course week (Mon–Fri).
-
-    Everyone starts from the same fixture so self-check and grading do not depend on
-    when the agent is run.
-    """
-    return {
-        "course_week": {"start": COURSE_WEEK_START, "end": COURSE_WEEK_END},
-        "working_hours": {"start": "09:00", "end": "18:00"},
-        "slot_minutes": 30,
-        "owner": {
-            "events": [
-                {"title": "Standup", "date": "2026-07-13", "start": "09:00", "end": "09:30"},
-                {"title": "Linear algebra", "date": "2026-07-13", "start": "11:00", "end": "12:30"},
-                {"title": "Lunch", "date": "2026-07-13", "start": "13:00", "end": "14:00"},
-                {"title": "Project review", "date": "2026-07-13", "start": "15:00", "end": "16:30"},
-                {"title": "Algorithms seminar", "date": "2026-07-14", "start": "10:00", "end": "11:00"},
-                {"title": "Lunch", "date": "2026-07-14", "start": "13:00", "end": "14:00"},
-                {"title": "TA office hours", "date": "2026-07-14", "start": "14:00", "end": "15:30"},
-                {"title": "Gym", "date": "2026-07-14", "start": "16:00", "end": "17:00"},
-                {"title": "Group project sync", "date": "2026-07-15", "start": "09:30", "end": "10:30"},
-                {"title": "ML lecture", "date": "2026-07-15", "start": "11:00", "end": "12:30"},
-                {"title": "Lunch", "date": "2026-07-15", "start": "13:00", "end": "14:00"},
-                {"title": "Advisor sync", "date": "2026-07-15", "start": "14:00", "end": "15:00"},
-                {"title": "Reading group", "date": "2026-07-16", "start": "11:00", "end": "12:00"},
-                {"title": "Lunch", "date": "2026-07-16", "start": "13:00", "end": "14:00"},
-                {"title": "Standup", "date": "2026-07-16", "start": "09:00", "end": "09:30"},
-                {"title": "Hackathon prep", "date": "2026-07-16", "start": "16:00", "end": "17:30"},
-                {"title": "Algorithms review", "date": "2026-07-17", "start": "10:00", "end": "11:30"},
-                {"title": "Lunch", "date": "2026-07-17", "start": "13:00", "end": "14:00"},
-                {"title": "Thesis draft block", "date": "2026-07-17", "start": "15:00", "end": "16:00"},
-                {"title": "HW deadline", "date": "2026-07-17", "start": "17:00", "end": "17:30"},
-            ]
-        },
-        "participants": {
-            "supervisor": {
-                "events": [
-                    {"title": "Faculty meeting", "date": "2026-07-13", "start": "09:00", "end": "12:00"},
-                    {"title": "PhD defenses", "date": "2026-07-13", "start": "15:00", "end": "18:00"},
-                    {"title": "Grant review", "date": "2026-07-14", "start": "09:00", "end": "14:00"},
-                    {"title": "Committee", "date": "2026-07-15", "start": "10:00", "end": "12:00"},
-                    {"title": "Conference calls", "date": "2026-07-15", "start": "14:00", "end": "17:00"},
-                    {"title": "Department sync", "date": "2026-07-16", "start": "13:00", "end": "16:00"},
-                    {"title": "Research group", "date": "2026-07-17", "start": "09:00", "end": "12:00"},
-                    {"title": "External calls", "date": "2026-07-17", "start": "14:00", "end": "17:00"},
-                ]
-            },
-            "teammate": {
-                "events": [
-                    {"title": "Lab session", "date": "2026-07-13", "start": "13:00", "end": "17:00"},
-                    {"title": "Morning class", "date": "2026-07-14", "start": "09:00", "end": "10:00"},
-                    {"title": "Pair programming", "date": "2026-07-14", "start": "15:00", "end": "17:00"},
-                    {"title": "Presentation prep", "date": "2026-07-15", "start": "11:00", "end": "13:00"},
-                    {"title": "Sprint planning", "date": "2026-07-16", "start": "10:00", "end": "12:00"},
-                    {"title": "Demo rehearsal", "date": "2026-07-16", "start": "14:00", "end": "15:00"},
-                    {"title": "Practice talk", "date": "2026-07-17", "start": "11:00", "end": "13:00"},
-                    {"title": "Film club", "date": "2026-07-17", "start": "16:00", "end": "18:00"},
-                ]
-            },
-        },
-        "_writes": 0,
-    }
+    """Prefilled calendar from ``fixtures/course_week.json``."""
+    state = json.loads(_FIXTURE_PATH.read_text())
+    state["_writes"] = 0
+    return deepcopy(state)
 
 
 def _to_min(hhmm: str) -> int:
@@ -129,7 +76,7 @@ def _calendars(state: dict, attendees: list[str] | None) -> list[list[dict]]:
 def availability(state: dict, date: str, attendees: list[str] | None = None) -> list[str] | str:
     """Free 30-min slot starts within working hours, free for the owner and every
     listed participant. Unknown participants are ignored (they add no constraint)."""
-    if err := _date_in_course_week(date):
+    if err := _date_in_course_week(date, state):
         return err
     step = state["slot_minutes"]
     day_start = _to_min(state["working_hours"]["start"])
@@ -150,7 +97,7 @@ def availability(state: dict, date: str, attendees: list[str] | None = None) -> 
 
 
 def list_events(state: dict, date: str) -> list[dict] | str:
-    if err := _date_in_course_week(date):
+    if err := _date_in_course_week(date, state):
         return err
     return [e for e in state["owner"]["events"] if e["date"] == date]
 
@@ -163,7 +110,7 @@ def create_event(
     end: str,
     attendees: list[str] | None = None,
 ) -> str:
-    if err := _date_in_course_week(date):
+    if err := _date_in_course_week(date, state):
         return err
     s, e = _to_min(start), _to_min(end)
     wh = state["working_hours"]
@@ -204,14 +151,14 @@ def update_event(
     new_end: str | None = None,
     new_title: str | None = None,
 ) -> str:
-    if err := _date_in_course_week(date):
+    if err := _date_in_course_week(date, state):
         return err
     event = _find(state, date, start)
     if event is None:
         return f"ERROR: no event on {date} at {start}"
     if new_date or new_start or new_end:
         target_date = new_date or event["date"]
-        if week_err := _date_in_course_week(target_date):
+        if week_err := _date_in_course_week(target_date, state):
             return week_err
         target_start = new_start or event["start"]
         target_end = new_end or event["end"]
@@ -229,7 +176,7 @@ def update_event(
 
 
 def delete_event(state: dict, date: str, start: str) -> str:
-    if err := _date_in_course_week(date):
+    if err := _date_in_course_week(date, state):
         return err
     event = _find(state, date, start)
     if event is None:
@@ -252,9 +199,7 @@ def flaky_error(rate: float, seed: str, counter: int) -> str | None:
 
 
 def load_fixture(path_text: str) -> dict:
-    """Merge a fixture (JSON text) onto the default state so partial fixtures work."""
-    import json
-
+    """Merge a partial fixture JSON onto the default course-week state."""
     data = json.loads(path_text)
     state = default_state()
     state.update(deepcopy(data))
