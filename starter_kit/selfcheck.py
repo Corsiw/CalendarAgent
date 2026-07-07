@@ -1,8 +1,9 @@
 """Local self-check — a quick sanity loop before you submit.
 
-This is NOT the grader. It runs a few scenarios against your agent and prints,
-for each: the tools your agent called (trajectory), the resulting calendar
-(outcome), and the final reply. The calendar is reset before every scenario.
+This is NOT the grader. Scenarios use the fixed course week 2026-07-13 .. 2026-07-17.
+It runs a few scenarios against your agent and prints, for each: the tools your agent
+called (trajectory), the resulting calendar (outcome), and the final reply. The calendar
+is reset before every scenario.
 
     python selfcheck.py
 """

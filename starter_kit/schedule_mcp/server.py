@@ -9,8 +9,9 @@ to reset. On a fresh start the calendar is loaded from SCHEDULE_FIXTURE (if set)
 a prefilled default. Every call is appended to SCHEDULE_LOG_FILE (jsonl) — that is
 the trajectory the grader reads.
 
-The calendar is *not* empty: the owner already has a busy week and two other people
-(``supervisor``, ``teammate``) have their own schedules. Read before you write.
+The calendar is prefilled for a **fixed course week** (2026-07-13 .. 2026-07-17, Mon–Fri).
+The owner already has a busy week and two other people (``supervisor``, ``teammate``) have
+their own schedules. Dates outside the course week are rejected. Read before you write.
 
 Tools: get_availability, list_events, create_event, update_event, delete_event.
 """
