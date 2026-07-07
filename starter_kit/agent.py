@@ -1,0 +1,34 @@
+"""YOUR AGENT — this is the file you write for HW1.
+
+`langgraph dev` and the grader import `make_graph` from this file: keep the name
+and the async signature. Everything *inside* is yours — the prompt, the logic,
+custom middleware, retries, human-in-the-loop — as long as `make_graph()` returns
+a runnable graph. The common code (`model.py`, `tools_loader.py`, `schedule_mcp/`)
+is given and must not be changed.
+
+Fill this in by following the brief (hw1_brief) and the README.
+"""
+
+from __future__ import annotations
+
+from langchain.agents import create_agent
+
+from model import build_model
+from tools_loader import load_tools
+
+# Step 3a — the system prompt is the agent's "constitution": who it is, when to
+# call which tool, what to do when a slot is busy, info is missing, or a request
+# spans several turns. Start simple, run selfcheck.py, then iterate.
+SYSTEM_PROMPT = """TODO: write me."""
+
+
+async def make_graph():
+    # Step 3b — load the given calendar tools (an MCP server over stdio).
+    tools = await load_tools()
+
+    # Step 3c — assemble the agent. This one line is enough to start; you are free
+    # to go further (custom logic, middleware) as long as you return a graph.
+    raise NotImplementedError(
+        "Build and return your agent here, e.g.:\n"
+        "    return create_agent(build_model(), tools, system_prompt=SYSTEM_PROMPT)"
+    )
