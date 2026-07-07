@@ -9,14 +9,18 @@
 
 ## Шаг 1. Скачать код
 
-Материалы курса и стартовый набор (starter-kit) лежат в репозитории на SourceCraft:
-`https://sourcecraft.dev/kuptservol/hse-agents-intensive-2026` (точную строку для клонирования
-смотрите на странице репозитория — кнопка Clone). Клонируем и переходим в starter-kit:
+Материалы курса и стартовый набор (starter-kit) — репозиторий на SourceCraft
+(страница: `https://sourcecraft.dev/kuptservol/hse-agents-intensive-2026`). Клонируем
+**по HTTPS через git-хост** `git.sourcecraft.dev` (не путать с URL страницы в браузере):
 
 ```bash
-git clone https://sourcecraft.dev/kuptservol/hse-agents-intensive-2026.git
+git clone https://git@git.sourcecraft.dev/kuptservol/hse-agents-intensive-2026.git
 cd hse-agents-intensive-2026/starter_kit
 ```
+
+Если репозиторий приватный, git запросит логин и пароль — паролем укажите
+[personal access token](https://sourcecraft.dev/portal/docs/en/sourcecraft/security/pat)
+SourceCraft (логин — любой).
 
 Дальше все команды выполняются из этой папки. Внутри вы увидите `agent.py` (ваш файл),
 `model.py`, `tools_loader.py`, `schedule_mcp/`, `selfcheck.py`, `requirements.txt`,
