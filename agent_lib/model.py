@@ -28,6 +28,6 @@ def build_model() -> ChatOpenAI:
         api_key=api_key,
         temperature=0.0,
         timeout=60,
-        max_retries=2,
+        max_retries=0,
         default_headers={"x-folder-id": folder} if folder else None,
     )

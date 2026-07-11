@@ -8,6 +8,8 @@ __pycache__/
 .schedule_calls.jsonl
 .eval_state.json
 .eval_calls.jsonl
+.eval_progress.jsonl
+.eval_report.json
 *.solution.py
 *.solution.json
 README.solution.md
