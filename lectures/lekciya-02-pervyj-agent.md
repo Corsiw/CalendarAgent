@@ -9,13 +9,13 @@
 
 ## Шаг 1. Скачать код
 
-Материалы курса и стартовый набор (папка `praktika_1`) — репозиторий на SourceCraft
+Материалы курса и код агента (папка `agent_lib`) — репозиторий на SourceCraft
 (страница: `https://sourcecraft.dev/kuptservol/hse-agents-intensive-2026`). Клонируем
 **по HTTPS через git-хост** `git.sourcecraft.dev` (не путать с URL страницы в браузере):
 
 ```bash
 git clone https://git@git.sourcecraft.dev/kuptservol/hse-agents-intensive-2026.git
-cd hse-agents-intensive-2026/praktika_1
+cd hse-agents-intensive-2026/agent_lib
 ```
 
 Если репозиторий приватный, git запросит логин и пароль — паролем укажите
@@ -134,7 +134,7 @@ python -c "from model import build_model; print(build_model().invoke('ответ
 можно ничего не задавать; на финальном прогоне это время выставляем мы — одинаковое для
 всех, чтобы «сегодня» и относительные даты совпадали у всех решений.
 
-Как это устроено детальнее — в `praktika_1/README.md`, раздел «Фиксированная неделя и общие часы».
+Как это устроено детальнее — в `agent_lib/README.md`, раздел «Фиксированная неделя и общие часы».
 
 ### Как подключены инструменты (MCP)
 

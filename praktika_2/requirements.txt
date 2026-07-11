@@ -1,7 +1,0 @@
-langgraph
-langgraph-cli[inmem]
-langchain
-langchain-openai
-langchain-mcp-adapters
-mcp
-python-dotenv

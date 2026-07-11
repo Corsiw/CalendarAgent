@@ -1,53 +1,53 @@
-# ДЗ2 — Eval вашего агента по расписанию
+# ДЗ2 — Eval вашего агента
 
-Постройте eval-пайплайн для агента из ДЗ1, найдите по нему слабые места и осознанно
-улучшите агента (before/after в числах). Каркас дан; заполняете помеченные `TODO`.
+## Задание
 
-Агент здесь не пишется заново — берётся из `praktika_1` (ваш агент из ДЗ1). Заполненный
-образец пайплайна разбирается на лекции; корзину и рубрику судьи делайте под своего агента.
+Постройте eval-пайплайн для агента из ДЗ1: корзина задач, harness, graders, LLM-судья с
+калибровкой. Прогоните eval, найдите слабые места, **осознанно** улучшите агента и
+покажите before/after в числах.
 
-## С чего начать
+- Агент — тот же, что в ДЗ1: **`agent_lib/agent.py`** (принцип «тот же агент, что в проде»).
+- Eval-код — в [`../eval_lib/`](../eval_lib/); дублирования инфраструктуры агента нет.
+- Лекция — [`../lectures/lekciya-03-eval.md`](../lectures/lekciya-03-eval.md).
+
+## Что делаете
+
+1. Заполняете TODO в `eval_lib/eval/tasks.py` — корзина **>=12** задач, **>=2** двусторонних.
+2. Доводите `eval_lib/eval/judge.py`: v2 (rubric) → v3 (per-criterion + CoT) → v4 (few-shot).
+3. Размечаете **>=15** траекторий в `eval_lib/eval/human_labels.json`.
+4. По провалам улучшаете `agent_lib/agent.py`; фиксируете метрики до/после.
+5. Пишете отчёт `praktika_2/writeup.md`.
+
+Запуск eval:
 
 ```bash
-python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
-cp .env.example .env            # AGENT_API_KEY, AGENT_FOLDER_ID (AI Studio)
-# скопируйте своего агента из ДЗ1 (praktika_1):
-cp ../praktika_1/agent.py agent.py
-
-python run_eval.py --no-judge   # прогнать корзину, посмотреть state/policy graders
-python run_eval.py              # + LLM-судья (пока только v1)
+cd eval_lib
+python run_eval.py --no-judge   # state/policy graders
+python run_eval.py              # + LLM-судья
 ```
 
-## Что дано (не трогаете)
+Подробности — [`../eval_lib/README.md`](../eval_lib/README.md).
 
-- `eval/runner.py` — харнесс: reset среды, single/multi-turn прогон, k повторов, outcome+trajectory.
-- `eval/iron_user.py` — LLM-симулятор пользователя для диалоговых задач.
-- `eval/graders.py` — state-grader (outcome, must-pass) + policy-grader + хелперы + combined-вердикт.
-- `eval/judge.py` — метрики (Cohen's κ, quality score), разбор ответа, наивный судья v1.
-- `run_eval.py`, общий код (`model.py`, `tools_loader.py`, `schedule_mcp/`, `fixtures/`).
+## Что сдаёте
 
-## Что делаете вы (TODO)
+| Артефакт | Путь |
+|---|---|
+| Агент (улучшенный после eval) | `agent_lib/agent.py` |
+| Корзина задач | `eval_lib/eval/tasks.py` |
+| LLM-судья | `eval_lib/eval/judge.py` |
+| Human labels | `eval_lib/eval/human_labels.json` |
+| Отчёт | `praktika_2/writeup.md` |
 
-- `agent.py` — вставить своего агента из ДЗ1.
-- `eval/tasks.py` — корзина: **>=12 задач**, из них **>=2 двусторонних** (правильно — не действовать/уточнить).
-- `eval/judge.py` — довести судью **v2 (rubric) -> v3 (per-criterion + CoT) -> v4 (few-shot)**, по одному изменению за раз.
-- `eval/human_labels.json` — **>=15** ручных оценок для калибровки судьи.
-- `writeup.md` — короткий отчёт (см. ниже).
+**Не коммитьте** `.env`, `.venv/`, `.eval_state.json`, `.eval_calls.jsonl`.
 
 ## Definition of Done
 
-- [ ] `agent.py` — ваш агент из ДЗ1, `python run_eval.py --no-judge` отрабатывает.
-- [ ] Корзина >=12 задач, сбалансирована по категориям/сложности, >=2 двусторонних.
-- [ ] state-grader (outcome) + policy-grader работают; в отчёте есть PASS/WARN/FAIL.
-- [ ] >=1 диалоговая задача проходит через Iron User (multi-turn).
-- [ ] Судья доведён до v4; калибровка по >=15 human labels, **overall Cohen's κ > 0.6**.
-- [ ] Прогон в **k>=3** повторов, посчитан **pass^k** (стабильность).
-- [ ] По найденным провалам сделано >=1 улучшение агента; показан before/after (pass^k, κ, PASS-rate).
-- [ ] `writeup.md`: корзина и почему такая; таблица κ по версиям судьи; топ-провалы агента;
-      что и почему поправили; before/after; что бы улучшили дальше.
-
-## Подсказки по календарю (фиксированная учебная неделя)
-
-`AGENT_NOW=2026-07-13` (понедельник). Данные — в `fixtures/course_week.json`.
-Смотрите его перед написанием `check`: какие события есть, какие слоты свободны.
+- [ ] `cd eval_lib && python run_eval.py --no-judge` отрабатывает с вашим агентом.
+- [ ] Корзина >=12 задач, сбалансирована; >=2 двусторонних (правильно — не действовать/уточнить).
+- [ ] state-grader + policy-grader; в отчёте PASS/WARN/FAIL.
+- [ ] >=1 диалоговая задача через Iron User (multi-turn).
+- [ ] Судья v4; **overall Cohen's κ > 0.6** на >=15 human labels.
+- [ ] Прогон **k>=3**, посчитан **pass^k**.
+- [ ] >=1 улучшение агента по провалам; before/after (pass^k, κ, PASS-rate).
+- [ ] `writeup.md`: корзина и почему такая; κ по версиям судьи; топ-провалы; что поправили;
+      before/after; что бы улучшили дальше.

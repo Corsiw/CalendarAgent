@@ -19,9 +19,11 @@ from pathlib import Path
 
 from langchain_core.messages import AIMessage
 
-_ROOT = Path(__file__).resolve().parent.parent
-if str(_ROOT) not in sys.path:
-    sys.path.insert(0, str(_ROOT))
+_EVAL_LIB = Path(__file__).resolve().parent.parent
+_REPO = _EVAL_LIB.parent
+_AGENT_LIB = _REPO / "agent_lib"
+if str(_AGENT_LIB) not in sys.path:
+    sys.path.insert(0, str(_AGENT_LIB))
 
 from schedule_mcp.core import default_state  # noqa: E402
 

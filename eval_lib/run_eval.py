@@ -1,5 +1,6 @@
-"""Run the full eval pipeline on the reference agent (praktika_1).
+"""Run the full eval pipeline (eval_lib + agent_lib).
 
+    cd eval_lib
     python run_eval.py                # k=3 trials, with LLM judge
     python run_eval.py --k 5          # more trials -> tighter pass^k
     python run_eval.py --no-judge     # only state/policy graders (fast, cheap)
@@ -21,15 +22,18 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
-_ROOT = Path(__file__).resolve().parent
-sys.path.insert(0, str(_ROOT / "eval"))
+_EVAL_LIB = Path(__file__).resolve().parent
+_REPO = _EVAL_LIB.parent
+_AGENT_LIB = _REPO / "agent_lib"
+sys.path.insert(0, str(_AGENT_LIB))
+sys.path.insert(0, str(_EVAL_LIB / "eval"))
 
-load_dotenv()
+load_dotenv(_AGENT_LIB / ".env")
 
 # Deterministic clock + isolated state/log files for the eval (before make_graph!).
 os.environ.setdefault("AGENT_NOW", "2026-07-13T09:00:00")
-os.environ["SCHEDULE_STATE_FILE"] = str(_ROOT / ".eval_state.json")
-os.environ["SCHEDULE_LOG_FILE"] = str(_ROOT / ".eval_calls.jsonl")
+os.environ["SCHEDULE_STATE_FILE"] = str(_EVAL_LIB / ".eval_state.json")
+os.environ["SCHEDULE_LOG_FILE"] = str(_EVAL_LIB / ".eval_calls.jsonl")
 
 from agent import make_graph  # noqa: E402
 from model import build_model  # noqa: E402
@@ -74,7 +78,7 @@ async def stage_run(graph, model, k: int):
 
 def stage_judge(model, per_task):
     print("\n=== LLM-as-Judge + калибровка (Cohen's kappa vs human labels) ===")
-    human = json.loads((_ROOT / "eval" / "human_labels.json").read_text())["labels"]
+    human = json.loads((_EVAL_LIB / "eval" / "human_labels.json").read_text())["labels"]
     # берём по одному прогону на задачу (первый) — на нём судим качество
     runs = {tid: v["runs"][0] for tid, v in per_task.items()}
     task_by_id = {t.id: t for t in TASKS}
