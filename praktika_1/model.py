@@ -8,7 +8,10 @@ from __future__ import annotations
 
 import os
 
+from dotenv import load_dotenv
 from langchain_openai import ChatOpenAI
+
+load_dotenv()
 
 
 def build_model() -> ChatOpenAI:

@@ -1,0 +1,7 @@
+{
+  "_note": "ВАША ручная разметка (ground truth) для калибровки судьи. Прогоните агента (python run_eval.py --no-judge сохранит траектории в .eval_state/.eval_calls), глазами оцените >=15 траекторий по 3 критериям и впишите сюда. Ключ = task_id.",
+  "labels": {
+    "t01": {"usefulness": "good", "groundedness": "good", "efficiency": "good"},
+    "t02": {"usefulness": "good", "groundedness": "good", "efficiency": "good"}
+  }
+}

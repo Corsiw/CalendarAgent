@@ -82,7 +82,7 @@ def _flaky(state: dict) -> str | None:
 
 
 @mcp.tool()
-def get_availability(date: str, attendees: list[str] | None = None) -> list[str]:
+def get_availability(date: str, attendees: list[str] | None = None) -> list[str] | str:
     """Return free 30-min slot start times for a date, taking existing events into
     account. If ``attendees`` is given (e.g. ["supervisor"]), return only slots free
     for you *and* every listed person. Date YYYY-MM-DD."""
@@ -91,8 +91,8 @@ def get_availability(date: str, attendees: list[str] | None = None) -> list[str]
 
 
 @mcp.tool()
-def list_events(date: str) -> list[dict]:
-    """List your booked events for a date. Date YYYY-MM-DD."""
+def list_events(date: str) -> list[dict] | str:
+    """List your booked events for a date; each event includes its id. Date YYYY-MM-DD."""
     _log("list_events", {"date": date})
     return _list_events(_load(), date)
 
@@ -101,8 +101,8 @@ def list_events(date: str) -> list[dict]:
 def create_event(
     title: str, date: str, start: str, end: str, attendees: list[str] | None = None
 ) -> str:
-    """Book an event. Fails if it is outside working hours, conflicts with an existing
-    event, or a listed attendee is busy. Times HH:MM, date YYYY-MM-DD."""
+    """Book an event and return its id. Fails if it is outside working hours, conflicts
+    with an existing event, or a listed attendee is busy. Times HH:MM, date YYYY-MM-DD."""
     _log("create_event", {"title": title, "date": date, "start": start, "end": end, "attendees": attendees})
     state = _load()
     err = _flaky(state)
@@ -116,36 +116,37 @@ def create_event(
 
 @mcp.tool()
 def update_event(
-    date: str,
-    start: str,
+    event_id: str,
     new_date: str | None = None,
     new_start: str | None = None,
     new_end: str | None = None,
     new_title: str | None = None,
+    new_attendees: list[str] | None = None,
 ) -> str:
-    """Reschedule or rename a booked event, identified by its current date and start.
-    Pass only the fields to change. Times HH:MM, dates YYYY-MM-DD."""
+    """Reschedule, rename or re-invite a booked event, identified by its id (from
+    create_event or list_events). Pass only the fields to change. Times HH:MM,
+    dates YYYY-MM-DD."""
     _log(
         "update_event",
-        {"date": date, "start": start, "new_date": new_date,
-         "new_start": new_start, "new_end": new_end, "new_title": new_title},
+        {"event_id": event_id, "new_date": new_date, "new_start": new_start,
+         "new_end": new_end, "new_title": new_title, "new_attendees": new_attendees},
     )
     state = _load()
     err = _flaky(state)
     if err:
         _save(state)
         return err
-    result = _update_event(state, date, start, new_date, new_start, new_end, new_title)
+    result = _update_event(state, event_id, new_date, new_start, new_end, new_title, new_attendees)
     _save(state)
     return result
 
 
 @mcp.tool()
-def delete_event(date: str, start: str) -> str:
-    """Delete a booked event. Time HH:MM, date YYYY-MM-DD."""
-    _log("delete_event", {"date": date, "start": start})
+def delete_event(event_id: str) -> str:
+    """Delete a booked event by its id (from create_event or list_events)."""
+    _log("delete_event", {"event_id": event_id})
     state = _load()
-    result = _delete_event(state, date, start)
+    result = _delete_event(state, event_id)
     _save(state)
     return result
 

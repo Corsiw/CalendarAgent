@@ -29,7 +29,7 @@ def context_block() -> str:
     clock_note = (
         "Fixed for this run via AGENT_NOW."
         if agent_now_from_env()
-        else "Host clock (AGENT_NOW not set)."
+        else "Default clock for this run (inside the course week)."
     )
     return (
         f"Course calendar week: {cw['start']} .. {cw['end']} "

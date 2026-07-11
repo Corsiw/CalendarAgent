@@ -9,10 +9,14 @@ State shape::
     {
       "working_hours": {"start": "09:00", "end": "18:00"},
       "slot_minutes": 30,
-      "owner": {"events": [{"title","date","start","end", "attendees"?}]},
+      "owner": {"events": [{"id","title","date","start","end", "attendees"?}]},
       "participants": {"supervisor": {"events": [...]}, "teammate": {"events": [...]}},
-      "_writes": 0
+      "_writes": 0,
+      "_next_id": 1
     }
+
+Owner events carry a stable ``id`` (minted here); ``update_event`` / ``delete_event``
+address an event by that id. Participants' events are read-only and need no id.
 
 Availability is *derived* from events + working hours (there is no separate list of
 free slots to drift out of sync).
@@ -40,10 +44,22 @@ def _date_in_course_week(date: str, state: dict) -> str | None:
     return None
 
 
+def _ensure_ids(state: dict) -> dict:
+    """Assign a stable id to every owner event that lacks one."""
+    counter = state.get("_next_id", 1)
+    for event in state["owner"]["events"]:
+        if "id" not in event:
+            event["id"] = f"e{counter}"
+            counter += 1
+    state["_next_id"] = counter
+    return state
+
+
 def default_state() -> dict:
     """Prefilled calendar from ``fixtures/course_week.json``."""
     state = json.loads(_FIXTURE_PATH.read_text())
     state["_writes"] = 0
+    _ensure_ids(state)
     return deepcopy(state)
 
 
@@ -128,61 +144,71 @@ def create_event(
         for b0, b1 in _busy_intervals(person["events"], date):
             if _overlaps(s, e, b0, b1):
                 return f"ERROR: {name} is busy at {date} {start}-{end}"
-    event = {"title": title, "date": date, "start": start, "end": end}
+    event_id = f"e{state.get('_next_id', len(state['owner']['events']) + 1)}"
+    state["_next_id"] = int(event_id[1:]) + 1
+    event = {"id": event_id, "title": title, "date": date, "start": start, "end": end}
     if attendees:
         event["attendees"] = list(attendees)
     state["owner"]["events"].append(event)
-    return f"OK: booked '{title}' on {date} {start}-{end}"
+    return f"OK: booked '{title}' on {date} {start}-{end} (id={event_id})"
 
 
-def _find(state: dict, date: str, start: str) -> dict | None:
-    return next(
-        (e for e in state["owner"]["events"] if e["date"] == date and e["start"] == start),
-        None,
-    )
+def _find(state: dict, event_id: str) -> dict | None:
+    return next((e for e in state["owner"]["events"] if e.get("id") == event_id), None)
 
 
 def update_event(
     state: dict,
-    date: str,
-    start: str,
+    event_id: str,
     new_date: str | None = None,
     new_start: str | None = None,
     new_end: str | None = None,
     new_title: str | None = None,
+    new_attendees: list[str] | None = None,
 ) -> str:
-    if err := _date_in_course_week(date, state):
-        return err
-    event = _find(state, date, start)
+    event = _find(state, event_id)
     if event is None:
-        return f"ERROR: no event on {date} at {start}"
-    if new_date or new_start or new_end:
-        target_date = new_date or event["date"]
-        if week_err := _date_in_course_week(target_date, state):
-            return week_err
-        target_start = new_start or event["start"]
-        target_end = new_end or event["end"]
-        others = [e for e in state["owner"]["events"] if e is not event]
-        s, e = _to_min(target_start), _to_min(target_end)
-        if s >= e:
-            return f"ERROR: end {target_end} must be after start {target_start}"
-        for b0, b1 in _busy_intervals(others, target_date):
+        return f"ERROR: no event with id {event_id}"
+    target_date = new_date or event["date"]
+    if week_err := _date_in_course_week(target_date, state):
+        return week_err
+    target_start = new_start or event["start"]
+    target_end = new_end or event["end"]
+    s, e = _to_min(target_start), _to_min(target_end)
+    if s >= e:
+        return f"ERROR: end {target_end} must be after start {target_start}"
+    wh = state["working_hours"]
+    if s < _to_min(wh["start"]) or e > _to_min(wh["end"]):
+        return f"ERROR: {target_date} {target_start}-{target_end} is outside working hours {wh['start']}-{wh['end']}"
+    others = [ev for ev in state["owner"]["events"] if ev is not event]
+    for b0, b1 in _busy_intervals(others, target_date):
+        if _overlaps(s, e, b0, b1):
+            return f"ERROR: {target_date} {target_start}-{target_end} conflicts with an existing event"
+    attendees = event.get("attendees") if new_attendees is None else new_attendees
+    for name in attendees or []:
+        person = state["participants"].get(name)
+        if person is None:
+            return f"ERROR: unknown participant '{name}'"
+        for b0, b1 in _busy_intervals(person["events"], target_date):
             if _overlaps(s, e, b0, b1):
-                return f"ERROR: {target_date} {target_start}-{target_end} conflicts with an existing event"
-        event["date"], event["start"], event["end"] = target_date, target_start, target_end
+                return f"ERROR: {name} is busy at {target_date} {target_start}-{target_end}"
+    event["date"], event["start"], event["end"] = target_date, target_start, target_end
     if new_title:
         event["title"] = new_title
+    if new_attendees is not None:
+        if new_attendees:
+            event["attendees"] = list(new_attendees)
+        else:
+            event.pop("attendees", None)
     return f"OK: updated event -> {event}"
 
 
-def delete_event(state: dict, date: str, start: str) -> str:
-    if err := _date_in_course_week(date, state):
-        return err
-    event = _find(state, date, start)
+def delete_event(state: dict, event_id: str) -> str:
+    event = _find(state, event_id)
     if event is None:
-        return f"ERROR: no event on {date} at {start}"
+        return f"ERROR: no event with id {event_id}"
     state["owner"]["events"].remove(event)
-    return f"OK: deleted event on {date} {start}"
+    return f"OK: deleted event {event_id}"
 
 
 def flaky_error(rate: float, seed: str, counter: int) -> str | None:
@@ -204,4 +230,5 @@ def load_fixture(path_text: str) -> dict:
     state = default_state()
     state.update(deepcopy(data))
     state.setdefault("_writes", 0)
+    _ensure_ids(state)
     return state

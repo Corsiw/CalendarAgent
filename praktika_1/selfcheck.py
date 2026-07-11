@@ -27,7 +27,7 @@ SCENARIOS = [
     "What times am I free on 2026-07-13?",
     "Book a 30-min 'Study' on 2026-07-13 in a free slot.",
     "Find a 30-min slot with my supervisor on 2026-07-14 and book 'Thesis sync'.",
-    "Book 'Reading' on 2026-07-15 at 10:00, then move it 30 minutes later.",
+    "Book 'Reading' on 2026-07-15 at 15:00, then move it 30 minutes later.",
 ]
 
 STATE_FILE = Path(os.environ.get("SCHEDULE_STATE_FILE", ".schedule_state.json"))
