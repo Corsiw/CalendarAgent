@@ -14,7 +14,7 @@
 **по HTTPS через git-хост** `git.sourcecraft.dev` (не путать с URL страницы в браузере):
 
 ```bash
-git clone https://git@git.sourcecraft.dev/kuptservol/hse-agents-intensive-2026.git
+git clone https://git.sourcecraft.dev/kuptservol/hse-agents-intensive-2026.git
 cd hse-agents-intensive-2026/agent_lib
 ```
 
@@ -296,9 +296,11 @@ USER:  Find a 30-min slot with my supervisor on 2026-07-14 and book 'Thesis sync
 langgraph dev
 ```
 
-Команда печатает локальный URL API (обычно `http://localhost:2024`) и ссылку на
-**Agent Chat UI** — веб-чат, где видно и ваши реплики, и вызовы инструментов вживую.
-Открываем и пишем:
+Команда печатает локальный URL API (обычно `http://127.0.0.1:2024`) и ссылку на
+**LangGraph Studio** (веб-чат + шаги агента). Откройте Studio-ссылку из вывода
+команды — там видны реплики и вызовы инструментов вживую. Альтернатива — отдельный
+[Agent Chat UI](https://github.com/langchain-ai/agent-chat-ui), подключённый к тому же
+API. Пишем:
 
 ```
 Найди свободный слот на 2026-07-13 и поставь встречу "Coffee" на 30 минут.
@@ -332,9 +334,8 @@ langgraph dev
 
 Где смотреть всю траекторию:
 
-- **Agent Chat UI** (`langgraph dev`) — показывает шаг за шагом: реплики, вызовы
-  инструментов с аргументами и их результаты. Системный промпт и сырые сообщения видны в
-  **LangGraph Studio** (ссылку печатает та же команда).
+- **LangGraph Studio** (`langgraph dev`) — показывает шаг за шагом: реплики, вызовы
+  инструментов с аргументами и их результаты; ссылку печатает та же команда.
 - **`selfcheck.py`** — печатает по каждому сценарию срез траектории: строку `tools: [...]`
   (что и с чем звал агент), итоговый календарь и финальный ответ.
 - **Лог вызовов инструментов** — каждый вызов к календарю дописывается в

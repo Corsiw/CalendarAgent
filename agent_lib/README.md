@@ -84,9 +84,9 @@ python selfcheck.py
 langgraph dev
 ```
 
-Он даст локальный URL LangGraph API. Открой к нему **Agent Chat UI**
-(https://github.com/langchain-ai/agent-chat-ui) — увидишь чат и вызовы
-инструментов вживую. Studio-ссылку CLI тоже печатает.
+Он даст локальный URL LangGraph API и ссылку на **LangGraph Studio** — открой её,
+увидишь чат и вызовы инструментов вживую. Альтернатива — отдельный
+[Agent Chat UI](https://github.com/langchain-ai/agent-chat-ui) к тому же API.
 
 Календарь тут живёт в файле `.schedule_state.json` и сохраняется между чатами —
 удалите его, чтобы начать со стартового расписания.

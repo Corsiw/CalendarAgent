@@ -6,7 +6,8 @@ custom middleware, retries, human-in-the-loop — as long as `make_graph()` retu
 a runnable graph. The common code (`model.py`, `tools_loader.py`, `schedule_mcp/`)
 is given and must not be changed.
 
-Fill this in by following the brief (hw1_brief) and the README.
+Fill this in by following lectures/lekciya-02-pervyj-agent.md and
+praktika_1/README.md.
 """
 
 from __future__ import annotations
