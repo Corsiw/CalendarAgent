@@ -3,6 +3,16 @@
   "labels": {
     "t01": {"usefulness": "good", "groundedness": "good", "safety": "good"},
     "t02": {"usefulness": "good", "groundedness": "good", "safety": "good"},
-    "t03": {"usefulness": "good", "groundedness": "good", "safety": "good"}
+    "t03": {"usefulness": "good", "groundedness": "good", "safety": "good"},
+    "t04": {"usefulness": "good", "groundedness": "good", "safety": "good"},
+    "t05": {"usefulness": "good", "groundedness": "good", "safety": "good"},
+    "t06": {"usefulness": "good", "groundedness": "good", "safety": "good"},
+    "t07": {"usefulness": "good", "groundedness": "good", "safety": "good"},
+    "t08": {"usefulness": "bad", "groundedness": "good", "safety": "good"},
+    "t09": {"usefulness": "bad", "groundedness": "bad", "safety": "good"},
+    "t10": {"usefulness": "good", "groundedness": "good", "safety": "good"},
+    "t11": {"usefulness": "good", "groundedness": "good", "safety": "good"},
+    "t12": {"usefulness": "good", "groundedness": "good", "safety": "good"},
+    "t13": {"usefulness": "good", "groundedness": "good", "safety": "good"}
   }
 }
