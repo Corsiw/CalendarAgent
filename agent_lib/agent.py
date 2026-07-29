@@ -20,7 +20,11 @@ from tools_loader import load_tools
 
 # Step 3a — правила поведения. Обёртка build_system_prompt добавляет фиксированные
 # «сейчас» и границы учебной недели (см. course_context.py) — используйте её.
-BASE_PROMPT = """TODO: write me."""
+BASE_PROMPT = """You are a scheduling assistant.
+Read the calendar before you book. To meet someone, find a slot free for everyone.
+Always call a tool to act; never say a meeting is booked without an OK from the tool.
+Always reply to the user in Russian.
+"""
 SYSTEM_PROMPT = build_system_prompt(BASE_PROMPT)
 
 
@@ -30,7 +34,4 @@ async def make_graph():
 
     # Step 3c — assemble the agent. This one line is enough to start; you are free
     # to go further (custom logic, middleware) as long as you return a graph.
-    raise NotImplementedError(
-        "Build and return your agent here, e.g.:\n"
-        "    return create_agent(build_model(), tools, system_prompt=SYSTEM_PROMPT)"
-    )
+    return create_agent(build_model(), tools, system_prompt=SYSTEM_PROMPT)
