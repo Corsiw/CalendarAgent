@@ -57,7 +57,7 @@ _PROGRESS_FILE = _EVAL_LIB / ".eval_progress.jsonl"
 
 def append_progress(record):
     """Append one durable task, grade, judge or error record."""
-    with _PROGRESS_FILE.open("a") as output:
+    with _PROGRESS_FILE.open("a", encoding="utf-8") as output:
         output.write(json.dumps(record, ensure_ascii=False) + "\n")
 
 
@@ -199,7 +199,7 @@ async def stage_run(graph, model, k: int):
 def stage_judge(model, per_task, judge_version=None):
     """Calibrate all judge versions, then run the selected judge over the full basket."""
     print("\n=== LLM-as-Judge + κ vs human labels ===")
-    human = json.loads((_EVAL_LIB / "eval" / "human_labels.json").read_text())["labels"]
+    human = json.loads((_EVAL_LIB / "eval" / "human_labels.json").read_text(encoding="utf-8"))["labels"]
     task_by_id = {t.id: t for t in TASKS}
     ids = [
         tid for tid, data in per_task.items()
@@ -569,7 +569,7 @@ def print_report(report):
 
 def save_report(report, path):
     """Persist the complete report as UTF-8 JSON."""
-    path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
+    path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"\nJSON report: {path}")
 
 
